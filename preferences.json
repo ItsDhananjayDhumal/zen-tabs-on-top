@@ -1,0 +1,58 @@
+[
+  {
+    "property": "mod.tabs-on-top.open-close",
+    "label": "After opening or closing a tab, the bar stays for at least (seconds)",
+    "type": "string",
+    "defaultValue": "1",
+    "placeholder": "1"
+  },
+  {
+    "property": "mod.tabs-on-top.after-ctrl",
+    "label": "After you let go of Ctrl, the bar stays for (seconds)",
+    "type": "string",
+    "defaultValue": "0",
+    "placeholder": "0"
+  },
+  {
+    "property": "mod.tabs-on-top.switch",
+    "label": "After switching tabs without Ctrl, the bar stays for (seconds)",
+    "type": "string",
+    "defaultValue": "0.8",
+    "placeholder": "0.8"
+  },
+  {
+    "property": "mod.tabs-on-top.after-mouse",
+    "label": "After the mouse leaves the bar, it stays for (seconds)",
+    "type": "string",
+    "defaultValue": "0.3",
+    "placeholder": "0.3"
+  },
+  {
+    "property": "mod.tabs-on-top.mouse-distance",
+    "label": "The mouse may go this far below the bar before it counts as leaving (pixels)",
+    "type": "string",
+    "defaultValue": "10",
+    "placeholder": "10"
+  },
+  {
+    "property": "mod.tabs-on-top.slide",
+    "label": "Time the bar takes to slide in or out (seconds)",
+    "type": "string",
+    "defaultValue": "0.15",
+    "placeholder": "0.15"
+  },
+  {
+    "property": "mod.tabs-on-top.tab-animation",
+    "label": "Time a tab takes to grow or shrink when opened or closed (seconds)",
+    "type": "string",
+    "defaultValue": "0.16",
+    "placeholder": "0.16"
+  },
+  {
+    "property": "mod.tabs-on-top.drop-animation",
+    "label": "Time tabs take to slide into place after dragging (seconds)",
+    "type": "string",
+    "defaultValue": "0.2",
+    "placeholder": "0.2"
+  }
+]

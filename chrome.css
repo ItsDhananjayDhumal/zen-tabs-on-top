@@ -1,0 +1,479 @@
+/* Tabs on Top: in compact mode, the tab bar becomes a row inside the top toolbar.
+   Turn compact mode off and Zen's normal sidebar is back, unchanged. */
+
+:root#main-window {
+  --tabs-on-top-mod: 1; /* the helper switches tabs in row order while the mod is on */
+}
+
+@media -moz-pref("zen.view.compact.hide-tabbar") and -moz-pref("zen.view.compact.hide-toolbar") {
+  :root#main-window[zen-compact-mode="true"][zen-sidebar-expanded="true"]:not(
+      [zen-single-toolbar="true"],
+      [customizing],
+      [inDOMFullscreen="true"],
+      [zen-compact-animating],
+      [zen-creating-workspace]
+    ) {
+    --tabs-on-top: 1; /* read by the optional helper */
+    --tot-row: 34px;
+    --tot-tab: 28px;
+    --tot-tab-max: 220px;
+    --tot-tab-min: 92px;
+    --tot-pinned: 34px;
+    --tot-bookmarks: 0px;
+    --zen-hidden-toolbar-transition-duration: var(--tot-slide, 0.15s) !important; /* set by the helper */
+    --zen-toolbar-height-with-bookmarks: calc(var(--zen-toolbar-height) + var(--tot-row) + var(--tot-bookmarks)) !important;
+
+    /* The bookmarks bar gives up its strip, unless it really holds bookmarks:
+       then it sits below the tabs. */
+    & #PersonalToolbar {
+      display: none !important;
+    }
+    &[zen-has-bookmarks]:has(#PersonalToolbar > #personal-bookmarks) {
+      --tot-bookmarks: 30px;
+      & #PersonalToolbar {
+        display: flex !important;
+        margin-top: var(--tot-row) !important;
+      }
+    }
+
+    /* ---------- the row ---------- */
+    & #navigator-toolbox {
+      position: fixed !important;
+      inset: calc(var(--zen-toolbar-height) + var(--tot-edge, 0px)) 0 auto 0 !important;
+      width: auto !important;
+      min-width: 0 !important;
+      max-width: none !important;
+      height: var(--tot-row) !important;
+      margin: 0 !important;
+      padding: 0 var(--zen-element-separation) !important;
+      translate: none !important;
+      transform: none !important;
+      z-index: 4 !important;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition:
+        opacity var(--zen-hidden-toolbar-transition),
+        visibility var(--zen-hidden-toolbar-transition) !important;
+      -moz-window-dragging: drag;
+      --zen-toolbox-padding: 0px;
+      --tab-min-height: var(--tot-tab);
+      --tab-margin-block: 2px;
+      --border-radius-medium: 8px;
+      --zen-folder-indent: 0px !important;
+    }
+    &[sizemode="normal"] {
+      --tot-edge: 1px; /* Windows draws a 1px border on a window that isn't maximised */
+    }
+
+    & :is(#titlebar, #TabsToolbar, #TabsToolbar .toolbar-items, #TabsToolbar-customization-target) {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: stretch !important;
+      flex: 1 1 0 !important;
+      width: auto !important;
+      min-width: 0 !important;
+      max-width: none !important;
+      height: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      visibility: inherit !important;
+      transition: none !important;
+    }
+    /* Firefox locks everything marked orient="vertical" to flex-direction: column in a
+       way no mod can override, so those boxes are laid out with grid or block instead. */
+    & #TabsToolbar #tabbrowser-tabs {
+      display: grid !important;
+      grid-template: 100% / auto minmax(0, 1fr) !important;
+      flex: 1 1 0 !important;
+      min-width: 0 !important;
+      height: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      visibility: inherit !important;
+      & > #zen-essentials {
+        grid-area: 1 / 1 !important;
+      }
+      & > #zen-tabs-wrapper {
+        grid-area: 1 / 2 !important;
+      }
+      &::before,
+      &::after {
+        display: none !important;
+      }
+    }
+    & #TabsToolbar-customization-target::after,
+    & #titlebar > .zen-toolbar-background,
+    & #zen-overflow-extensions-list,
+    & #zen-sidebar-splitter,
+    & #zen-sidebar-foot-buttons,
+    & #zen-media-controls-toolbar,
+    & #zen-dragover-background,
+    & #TabsToolbar-customization-target > :not(#tabbrowser-tabs) {
+      display: none !important;
+    }
+
+    /* ---------- showing it together with the toolbar ---------- */
+    & #zen-appcontent-navbar-wrapper {
+      transition: height var(--zen-hidden-toolbar-transition) !important;
+    }
+    /* Every page moves in step with the bar, not only the selected one as in Zen:
+       otherwise each page you switch to slides up into place. */
+    & #tabbrowser-tabpanels .browserSidebarContainer:not(.zen-glance-overlay) .browserContainer {
+      margin-top: 0 !important;
+      transition: margin-top var(--zen-hidden-toolbar-transition) !important;
+    }
+    & #browser:has(> #zen-appcontent-wrapper > #zen-appcontent-navbar-wrapper:is([zen-has-hover], [has-popup-menu], [zen-compact-mode-active])),
+    &:not([supress-primary-adjustment="true"]) #browser:has(> #navigator-toolbox:is([zen-has-hover], [zen-user-show], [zen-has-empty-tab], [flash-popup], [has-popup-menu], [movingtab], [zen-compact-mode-active])),
+    &[zen-renaming-tab="true"] #browser {
+      & #navigator-toolbox {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+      }
+      & #zen-appcontent-navbar-wrapper {
+        height: var(--zen-toolbar-height-with-bookmarks) !important;
+        overflow: inherit !important;
+        & #urlbar {
+          opacity: 1 !important;
+          pointer-events: auto !important;
+        }
+        & #zen-appcontent-navbar-container {
+          opacity: 1 !important;
+        }
+        & .titlebar-buttonbox-container {
+          max-height: 100% !important;
+          transition: none !important;
+        }
+      }
+      /* The page stays where it is and the bar covers its top edge. */
+      & #tabbrowser-tabpanels .browserSidebarContainer:not(.zen-glance-overlay) .browserContainer {
+        margin-top: calc(var(--zen-element-separation) - var(--zen-toolbar-height-with-bookmarks)) !important;
+      }
+    }
+
+    /* ---------- essentials ---------- */
+    & #zen-essentials {
+      display: flex !important;
+      flex: none !important;
+      align-items: center !important;
+      width: auto !important;
+      min-width: 0 !important;
+      height: 100% !important;
+      margin: 0 !important;
+    }
+    & .zen-essentials-container {
+      position: static !important;
+      display: flex !important;
+      gap: 0 !important;
+      width: auto !important;
+      min-width: 0 !important;
+      max-width: none !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      &[hidden="true"],
+      &:empty {
+        display: none !important;
+      }
+    }
+
+    /* ---------- the active space ---------- */
+    & #zen-tabs-wrapper {
+      position: relative !important; /* spaces are sized and slid within this box */
+      flex: 1 1 0 !important;
+      width: auto !important;
+      min-width: 0 !important;
+      min-height: 0 !important;
+      height: 100% !important;
+      margin: 0 !important;
+      overflow: clip !important;
+    }
+    & zen-workspace {
+      flex-direction: row !important;
+      align-items: center !important;
+      width: 100% !important;
+      height: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    & zen-workspace > :is(.zen-current-workspace-indicator, .zen-workspace-empty-space, .zen-workspace-scroll-to-tab) {
+      display: none !important;
+    }
+    & :is(#tabbrowser-arrowscrollbox, .workspace-arrowscrollbox) {
+      display: block !important;
+      flex: 1 1 0 !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      &::before,
+      &::after {
+        display: none !important;
+      }
+    }
+    /* Read by the rules for the inside of the scroll boxes, at the end of this file. */
+    & #tabbrowser-arrowscrollbox {
+      --tot-box: outer;
+    }
+    & .workspace-arrowscrollbox {
+      --tot-box: inner;
+      --tot-end: 0px;
+      position: relative !important;
+    }
+    & zen-workspace :is(.zen-workspace-pinned-tabs-section, .zen-workspace-normal-tabs-section) {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      width: auto !important;
+      min-width: 0 !important;
+      max-width: none !important;
+      height: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: visible !important;
+      /* Without the helper these are locked to "column" too. In a vertical writing
+         mode a column runs left to right; what's inside goes back to normal text. */
+      &[orient="vertical"] {
+        writing-mode: vertical-lr !important;
+        & > * {
+          writing-mode: horizontal-tb !important;
+        }
+      }
+    }
+    & .zen-workspace-pinned-tabs-section {
+      flex: none !important;
+    }
+    & .zen-workspace-normal-tabs-section {
+      flex: 1 0 auto !important;
+    }
+
+    /* A short upright line between pinned and normal tabs. */
+    & .pinned-tabs-container-separator {
+      flex: none !important;
+      width: 9px !important;
+      height: 100% !important;
+      padding: 0 !important;
+      background: linear-gradient(var(--zen-pinned-separator-color), var(--zen-pinned-separator-color)) center / 1px 14px no-repeat !important;
+      transition: none !important;
+      & > * {
+        display: none !important;
+      }
+    }
+    & .zen-workspace-pinned-tabs-section:is([hide-separator], :not(:has(> :is(zen-folder, tab-group, .tabbrowser-tab:not([zen-empty-tab]))))) .pinned-tabs-container-separator {
+      width: 0 !important;
+    }
+
+    /* ---------- tabs ---------- */
+    & #tabbrowser-tabs .tabbrowser-tab:not([zen-glance-tab]) {
+      flex: 1 1 var(--tot-tab-min) !important;
+      contain: inline-size;
+      width: auto !important;
+      min-width: var(--tot-tab-min) !important;
+      max-width: var(--tot-tab-max) !important;
+      height: var(--tot-tab) !important;
+      min-height: 0 !important;
+      margin: 0 var(--tot-gap, 0px) 0 0 !important; /* the helper animates the gap as tabs open and close */
+      -moz-window-dragging: no-drag;
+      & > .tab-stack {
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 0 !important;
+      }
+      & > .tab-stack > .tab-background {
+        min-height: 0 !important;
+        margin-block: 0 !important;
+      }
+    }
+    & #tabbrowser-tabs .tabbrowser-tab:is([pinned], [zen-essential]):not([zen-glance-tab]) {
+      flex: 0 0 var(--tot-pinned) !important;
+      min-width: var(--tot-pinned) !important;
+      max-width: var(--tot-pinned) !important;
+      & > .tab-stack > .tab-content {
+        justify-content: center !important;
+        padding: 0 !important;
+        & > :is(.tab-label-container, .tab-close-button, .tab-reset-button, .tab-reset-pin-button, .tab-audio-button) {
+          display: none !important;
+        }
+        & > .tab-icon-stack {
+          position: static !important;
+          transform: none !important;
+          margin: 0 !important;
+          & > * {
+            margin-inline: 0 !important;
+          }
+        }
+      }
+    }
+
+    /* Every tab is a quiet tile, like the address bar above, and the one in use is brighter.
+       Tabs that another mod fades while they sleep (Ghost Tabs) get a stronger tile to make up for it. */
+    & #tabbrowser-tabs :is(.tabbrowser-tab:not([zen-glance-tab]), tab-group[split-view-group]) {
+      --tot-fade: 1;
+      --tot-tile: color-mix(in srgb, currentColor calc(12% / var(--tot-fade)), transparent);
+      --tot-tile-hover: color-mix(in srgb, currentColor calc(17% / var(--tot-fade)), transparent);
+      &[pending="true"] {
+        --tot-fade: max(0.4, var(--ghost-opacity, 1));
+      }
+      &:not(tab-group[split-view-group] *) {
+        --tab-background-color-selected: light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.28));
+      }
+    }
+    & #tabbrowser-tabs .tabbrowser-tab:not([zen-glance-tab], tab-group[split-view-group] *) {
+      --tab-background-color: var(--tot-tile);
+      --tab-background-color-hover: var(--tot-tile-hover);
+      --zen-toolbar-element-bg: var(--tot-tile); /* essentials */
+      --zen-toolbar-element-bg-hover: var(--tot-tile-hover);
+    }
+
+    /* ---------- new tab button: right after the last tab, always reachable ---------- */
+    & #tabbrowser-arrowscrollbox-periphery {
+      order: 9999 !important;
+      position: sticky !important;
+      inset-inline-end: 0;
+      flex: none !important;
+      margin: 0 !important;
+      & > :not(#tabs-newtab-button) {
+        display: none !important;
+      }
+    }
+    /* Row full: the button moves out of the scrolling part, which ends just before it. */
+    & .workspace-arrowscrollbox[overflowing] {
+      --tot-end: 34px;
+      & #tabbrowser-arrowscrollbox-periphery {
+        position: absolute !important;
+        inset: 3px 0 auto auto !important;
+      }
+    }
+    & #tabs-newtab-button {
+      justify-content: center !important;
+      width: 30px !important;
+      min-width: 0 !important;
+      height: var(--tot-tab) !important;
+      margin: 0 2px !important;
+      padding: 0 !important;
+      border-radius: 8px !important;
+      -moz-window-dragging: no-drag;
+      & :is(.toolbarbutton-text, .zen-newtab-sublabel-anchor) {
+        display: none !important;
+      }
+      & .toolbarbutton-icon {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 16px !important;
+        height: 16px !important;
+        background: transparent !important;
+      }
+    }
+
+    /* After a drop, the tabs that made room slide over. */
+    & #tabbrowser-tabs [tabdrop-samewindow] {
+      transition: transform var(--tot-drop, 200ms) cubic-bezier(0.32, 0.72, 0, 1) !important;
+    }
+
+    /* The line that shows where a dragged tab will land. */
+    & #zen-drag-indicator[orientation="vertical"] {
+      transform: translateX(var(--indicator-left, 0));
+    }
+
+    /* ---------- folders and split tabs ---------- */
+    & zen-folder {
+      flex: none !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      margin: 0 !important;
+      & > .tab-group-label-container {
+        width: auto !important;
+        height: var(--tot-tab) !important;
+        padding-inline: 4px 8px !important;
+        -moz-window-dragging: no-drag;
+        contain: none !important;
+        & > .tab-group-label {
+          flex: none !important;
+          width: auto !important;
+          max-width: 150px !important;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+        & > #tab-label-input {
+          width: 130px !important;
+        }
+      }
+      & > .tab-group-container {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        & > * {
+          margin-inline-start: 0 !important;
+        }
+        & > .zen-tab-group-start {
+          margin: 0 !important;
+        }
+      }
+      &[collapsed] > .tab-group-container > :not([folder-active="true"], :has([folder-active="true"])) {
+        display: none !important;
+      }
+    }
+    & tab-group[split-view-group] {
+      flex: 2 0 auto !important;
+      max-width: calc(2 * var(--tot-tab-max)) !important;
+      height: var(--tot-tab) !important;
+      margin: 0 2px !important;
+      -moz-window-dragging: no-drag;
+      /* Tabs in a split share one tile. */
+      & > .tab-group-container {
+        height: 100% !important;
+        min-height: 0 !important;
+        margin-block: 0 !important;
+      }
+      &:not([hasactivetab], [zen-essential]) > .tab-group-container {
+        background-color: var(--tot-tile);
+      }
+      &:not([hasactivetab], [zen-essential]):hover > .tab-group-container {
+        background-color: var(--tot-tile-hover);
+      }
+    }
+  }
+
+  /* ---------- inside the scroll boxes ----------
+     Mod styles reach these parts by plain name only, so the switch is the
+     --tot-box property set above, which they inherit. */
+  @container style(--tot-box: inner) or style(--tot-box: outer) {
+    :is(toolbarbutton, spacer):is([part^="scrollbutton-"], [part^="overflow-"]) {
+      display: none !important;
+    }
+    scrollbox[part="scrollbox"] {
+      display: block !important;
+      width: 100% !important;
+      height: 100% !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    slot[part="items-wrapper"] {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      width: 100% !important;
+      height: 100% !important;
+    }
+  }
+  @container style(--tot-box: inner) {
+    scrollbox[part="scrollbox"] {
+      width: calc(100% - var(--tot-end, 0px)) !important;
+      overflow: auto hidden !important;
+      scrollbar-width: none !important;
+    }
+    /* As wide as the tabs at their narrowest, and at least the whole row. */
+    slot[part="items-wrapper"] {
+      width: max-content !important;
+      min-width: 100% !important;
+    }
+  }
+}
+
+/* End of Tabs on Top */
