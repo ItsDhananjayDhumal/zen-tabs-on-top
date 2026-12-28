@@ -1,5 +1,17 @@
 [
   {
+    "property": "mod.tabs-on-top.above",
+    "label": "Tabs above the address bar, like Brave and Chrome (off: below it)",
+    "type": "checkbox",
+    "defaultValue": false
+  },
+  {
+    "property": "mod.tabs-on-top.scroll",
+    "label": "Scroll the tabs when there are too many (off: they shrink to fit, like Brave and Chrome)",
+    "type": "checkbox",
+    "defaultValue": false
+  },
+  {
     "property": "mod.tabs-on-top.open-close",
     "label": "After opening or closing a tab, the bar stays for at least (seconds)",
     "type": "string",
